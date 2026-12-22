@@ -74,6 +74,7 @@ Templates go into `src/main/java`, next to the classes they use. The code needs 
 | `jhtml-quarkus/runtime`, `jhtml-quarkus/deployment` | the Quarkus extension: live reload |
 | `hono-comparison` | the same templates in Java and TypeScript; a test compares the bytes |
 | `example/inbound-http`, `example/app-server` | a Quarkus application in two modules, like a TTA project |
+| `jhtml-intellij` | a prototype of an IntelliJ plugin; a Gradle build of its own, not part of `mvn verify` |
 
 ## Work on it
 
@@ -86,6 +87,6 @@ Templates go into `src/main/java`, next to the classes they use. The code needs 
 - **A new class in a module other than the application's** needs a restart of dev mode; until then the page fails with
   `NoClassDefFoundError`. Quarkus 3.40.2.1 does the same in the example with a plain Java class and without this extension.
 - **Dev mode** looks for changes every two seconds, so a reload right after another one can show the old page.
-- **IntelliJ** has no support for `.jhtml` yet.
+- **IntelliJ** needs the prototype plugin in `jhtml-intellij`; see its README for what is missing.
 - **Not tried**: a native image, Spring Boot, Windows.
 - A `double` prints as Java does (`1.0`), where JavaScript prints `1`.
