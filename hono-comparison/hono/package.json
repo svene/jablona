@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {"golden": "node golden.ts"},
+  "dependencies": {"hono": "4.13.5"}
+}

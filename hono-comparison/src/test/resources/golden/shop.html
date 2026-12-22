@@ -1,0 +1,61 @@
+
+	<div id="shop-cart">
+		<div id="shop-products" hx-get="/shop/inventory-fragment" hx-trigger="inventoryChanged from:body" hx-sync="this:replace" hx-swap="innerMorph">
+			
+	
+		<div class="notification is-warning is-light" id="cart-expired">
+			Your reservation expired - the products are back in stock.
+		</div>
+	
+			<!-- Typing keeps the cart alive (at most one touch a minute); the quantity is reserved when the field is left. -->
+			<table class="table is-fullwidth is-striped" id="shop-table" hx-post="/shop/cart/touch" hx-trigger="input throttle:60s" hx-swap="none">
+				<thead>
+				<tr><th>Name</th><th>Type</th><th title="What you can get: left in stock plus what is in your cart">Available</th><th>Qty to buy</th></tr>
+				</thead>
+				<tbody>
+				
+	<tr id="row-Milk-FOOD">
+		<td>Milk</td>
+		<td>FOOD</td>
+		<td>3</td>
+		<td>
+			<input type="number" name="quantity" class="input qty-input" min="0" max="3" style="width:100px"
+				value="2" hx-post="/shop/cart/pick" hx-vals='{&quot;productName&quot;:&quot;Milk&quot;}'
+				hx-swap="none" hx-sync="#shop-cart:queue all"
+				hx-live="class.toggle('is-danger', !this.matches(':valid'))">
+			<p class="help is-danger cart-hint">Only 3 left</p>
+		</td>
+	</tr>
+
+	<tr id="row-O&#39;Neil &lt;b&gt;&amp;&quot;x&quot;&lt;/b&gt; {} ${x} `y` \n é🎯-X">
+		<td>O&#39;Neil &lt;b&gt;&amp;&quot;x&quot;&lt;/b&gt; {} ${x} `y` \n é🎯</td>
+		<td>X</td>
+		<td>0</td>
+		<td>
+			<input type="number" name="quantity" class="input qty-input" min="0" max="0" style="width:100px"
+				value="" hx-post="/shop/cart/pick" hx-vals='{&quot;productName&quot;:&quot;O&#39;Neil &lt;b&gt;&amp;\&quot;x\&quot;&lt;/b&gt; {} ${x} `y` \\n é🎯&quot;}'
+				hx-swap="none" hx-sync="#shop-cart:queue all"
+				hx-live="class.toggle('is-danger', !this.matches(':valid'))">
+			
+		</td>
+	</tr>
+
+				</tbody>
+			</table>
+			<div class="field is-grouped">
+				<div class="control"><button class="button is-link" type="button" id="shop-purchase-btn"
+					hx-post="/shop/checkout" hx-target="#app" hx-swap="innerHTML" hx-sync="#shop-cart:queue all"
+					hx-live="this.disabled = q('.qty-input').some(i => !i.matches(':valid')) || !q('.qty-input').some(i => i.valueAsNumber > 0)">Purchase</button></div>
+				<!-- Randomize fills 2-4 random rows with a quantity up to 10 (or what the row has), each reserved like a typed
+				     one (the change event); the customer still clicks Purchase. Setting .value is invisible to hx-live,
+				     hence the refresh. -->
+				<div class="control"><button class="button is-light" type="button" id="shop-randomize-btn"
+					hx-on:click="q('.qty-input').arr().sort(() => Math.random() - 0.5).slice(0, 2 + Math.floor(Math.random() * 3))
+							.forEach(i => { i.value = 1 + Math.floor(Math.random() * Math.min(+i.max, 10)); i.dispatchEvent(new Event('change', {bubbles: true})); });
+						htmx.live.refresh()">Randomize (dev)</button></div>
+				<div class="control"><span class="button is-static" id="shop-cart-summary"
+					hx-live="this.textContent = q('.qty-input').filter(i => i.valueAsNumber > 0).length + ' products, ' + q('.qty-input').reduce((n, i) => n + (i.valueAsNumber || 0), 0) + ' items'"></span></div>
+			</div>
+
+		</div>
+	</div>
