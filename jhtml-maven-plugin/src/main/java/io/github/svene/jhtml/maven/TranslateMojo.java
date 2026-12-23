@@ -3,6 +3,7 @@ package io.github.svene.jhtml.maven;
 import io.github.svene.jhtml.translator.TemplateDirectory;
 import java.io.File;
 import java.io.IOException;
+import org.apache.maven.execution.MavenSession;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugin.MojoFailureException;
@@ -11,11 +12,14 @@ import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.apache.maven.project.MavenProject;
 
-/** Translates the .jhtml templates to Java before the compiler runs. */
+/** Translates the .jhtml templates to Java before the compiler runs, and names the template in its errors. */
 @Mojo(name = "translate", defaultPhase = LifecyclePhase.GENERATE_SOURCES, threadSafe = true)
 public class TranslateMojo extends AbstractMojo {
 	@Parameter(defaultValue = "${project}", readonly = true)
 	private MavenProject project;
+
+	@Parameter(defaultValue = "${session}", readonly = true)
+	private MavenSession session;
 
 	/** Where the templates are: by default next to the Java classes. */
 	@Parameter(defaultValue = "${project.basedir}/src/main/java")
@@ -35,5 +39,6 @@ public class TranslateMojo extends AbstractMojo {
 			throw new MojoExecutionException("Cannot translate the templates in " + sourceDirectory, e);
 		}
 		project.addCompileSourceRoot(outputDirectory.getPath());
+		new CompileErrors(sourceDirectory, outputDirectory).reportTo(getLog(), session);
 	}
 }

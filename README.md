@@ -41,7 +41,9 @@ Status: an experiment. Version 0.1.0-SNAPSHOT, not published.
 - In a template, `` \` ``, `\${`, `\\`, `\n` and `\t` are escapes.
 - `Html` has helpers for a static import: `each`, `ifPresent`, `when`, `attr`, `identifier`, `raw`.
 - Line N of the generated class is line N of the template, so compiler errors and stack traces point at the right line.
-  They name the `.java` file.
+  They name the `.java` file, which javac offers no way to change. In a Maven build, the plugin therefore repeats each
+  compile error with the template: `[ERROR] …/src/main/java/example/people/PeoplePage.jhtml:24: cannot find symbol`.
+  Quarkus dev mode compiles without Maven, so an error after a reload names only the `.java` file.
 
 Not supported: async values (Promises), and Hono's JSX.
 
