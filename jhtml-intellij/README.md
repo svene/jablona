@@ -17,7 +17,7 @@ Install Plugin from Disk*. It needs IntelliJ 2026.3. `./gradlew runIde` starts a
 `PeoplePageTest` checks this with the `PeoplePage.jhtml` of the example:
 
 - Completion in `${…}`, also in attributes, in nested templates and on lambda parameters.
-- Java errors, such as an unknown name or a wrong argument type.
+- Java errors, such as an unknown name, a wrong argument type, or text in JavaScript code.
 - Renaming a record component in Java changes the templates.
 - HTML and Java are highlighted; `${` gets its `}`.
 
@@ -25,6 +25,7 @@ Install Plugin from Disk*. It needs IntelliJ 2026.3. `./gradlew runIde` starts a
 
 - IntelliJ does not check injected Java by itself. `JhtmlJavaErrors` calls its internal `JavaErrorCollector`, which can
   change with any IDE release. There are no quick fixes on these errors.
+- A value that the translator refuses, such as one in an attribute without quotes, is an error only in the build.
 - An error whose place is in generated code, not in the file, is not shown.
 - From Java, a template class is the generated one: *Go to Declaration* leads to `target/generated-sources`, and a new
   method in a template is unknown to Java until the next build.

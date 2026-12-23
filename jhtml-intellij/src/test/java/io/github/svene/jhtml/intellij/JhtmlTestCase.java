@@ -35,6 +35,7 @@ abstract class JhtmlTestCase extends LightJavaCodeInsightFixtureTestCase {
 	protected void setUp() throws Exception {
 		super.setUp();
 		myFixture.addFileToProject("io/github/svene/jhtml/Html.java", repo("jhtml/src/main/java/io/github/svene/jhtml/Html.java"));
+		myFixture.addFileToProject("io/github/svene/jhtml/AttributeRule.java", repo("jhtml/src/main/java/io/github/svene/jhtml/AttributeRule.java"));
 		myFixture.addFileToProject("example/people/PeopleVM.java", repo("example/inbound-http/src/main/java/example/people/PeopleVM.java"));
 	}
 

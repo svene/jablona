@@ -36,14 +36,48 @@ Status: an experiment. Version 0.1.0-SNAPSHOT, not published.
   | `Iterable`, `Stream`, array, `Optional` | each element, by these rules |
   | anything else | `toString()`, with `& < > " '` escaped |
 
-- Escaping is right for text and for attributes **in quotes**. As in Hono, it does not know the context: do not put
-  untrusted values into `<script>`, `hx-on:` or an unquoted attribute, and check untrusted URLs.
+- That is for text and ordinary attributes in quotes. In other places a value is escaped for that place, or refused:
+  see [Escaping](#escaping).
 - In a template, `` \` ``, `\${`, `\\`, `\n` and `\t` are escapes.
-- `Html` has helpers for a static import: `each`, `ifPresent`, `when`, `raw`.
+- `Html` has helpers for a static import: `each`, `ifPresent`, `when`, `attr`, `raw`.
 - Line N of the generated class is line N of the template, so compiler errors and stack traces point at the right line.
   They name the `.java` file.
 
 Not supported: async values (Promises), and Hono's JSX.
+
+## Escaping
+
+The translator knows where in the HTML each `${…}` stands. This is stricter than Hono, which escapes everything as text.
+
+| Place | A value |
+|---|---|
+| Text, attribute in quotes, HTML comment | is HTML-escaped |
+| Inside a tag: `<option ${attr("selected", isSelected)}>` | has to be `attr(name, value)` or a template: `` ${on ? html`checked` : html``} `` |
+| Start of a URL: `href`, `src`, `action`, `formaction`, `data`, `xlink:href`, `hx-get`, `hx-post`, … | may be relative, `http(s)`, `mailto` or `tel`, else it becomes `about:invalid` |
+| Later in a URL: `/x?id=${id}` | is percent-encoded, also `/` and `:`; do not encode it yourself |
+| JavaScript, in a string in quotes: `<script>`, `on…`, `hx-on…`, `hx-live`, Alpine's `x-…`, `@…`, `:…`, a `[filter]` in `hx-trigger` | stays that string: `f('${name}')` |
+| JavaScript, outside a string | has to be a number or a boolean: `f(${id})`. Text does not compile. |
+| Hyperscript: `_`, `script`, `data-script` | has to be a number or a boolean |
+| CSS: `<style>`, `style` | is CSS-escaped, so it stays one value. Functions such as `rgb(…)` need `raw`. |
+| `hx-vals`, `hx-headers`, `hx-confirm` | is dropped if it starts with `js:` or `javascript:`, which htmx would run |
+| `hx-trigger`, outside a filter | is dropped if it contains `[` |
+
+The build fails, naming the line, for a value in an attribute without quotes, a tag or attribute name, a JavaScript
+comment or template literal, `srcdoc`, or after a literal `javascript:`. It also fails for a template that does not end
+in the place where it starts, such as `` html`<p title="` ``.
+
+A template written directly in a `${…}` is escaped for the place it stands in. One from a method or a variable is
+escaped as text; in an attribute, a JavaScript string or CSS its markup then is a string like any other, and inside a tag
+or in code it throws an `IllegalArgumentException`.
+
+`raw(…)` is inserted as it is **everywhere**. Never pass it anything a user can influence.
+
+Not covered:
+
+- An address on another host, for example in `<script src="${…}">`.
+- `..` as a value in a URL path.
+- Code that passes its strings on to `eval`, `innerHTML` or `location`.
+- Attributes that set another one, such as `<animate attributeName="href" to="${…}">` in SVG.
 
 ## Use
 

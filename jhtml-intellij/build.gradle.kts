@@ -25,8 +25,8 @@ dependencies {
 
 java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
 
-// The tests compare the plugin's view of a template with what the real translator makes of it.
-sourceSets.test { java.srcDir("../jhtml-translator/src/main/java") }
+// The plugin finds out with the translator's HtmlContext how each value is escaped, and that needs the runtime's Kind.
+sourceSets.main { java.srcDirs("../jhtml-translator/src/main/java", "../jhtml/src/main/java") }
 
 intellijPlatform {
 	buildSearchableOptions = false

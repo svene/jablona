@@ -92,6 +92,16 @@ public class PeoplePageTest extends JhtmlTestCase {
 		assertNotEmpty(errors());
 	}
 
+	public void testTextInCodeIsAnError() throws Exception {
+		open("<h1>People</h1>", "<h1 onclick=\"f(${vm.search()})\">People</h1>");
+		assertNotEmpty(errors());
+	}
+
+	public void testValuesInCodeAndInATagAreNoError() throws Exception {
+		open("<h1>People</h1>", "<h1 onclick=\"f('${vm.search()}', ${vm.total()})\" ${Html.attr(\"title\", vm.search())}>People</h1>");
+		assertEmpty(errors());
+	}
+
 	public void testTheTemplatesOfTheComparisonHaveNoErrors() throws Exception {
 		var file = myFixture.addFileToProject("comparison/Templates.jhtml", repo("hono-comparison/src/main/java/comparison/Templates.jhtml"));
 		myFixture.configureFromExistingVirtualFile(file.getVirtualFile());

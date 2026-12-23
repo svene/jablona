@@ -4,8 +4,9 @@
   <parent><groupId>io.github.svene</groupId><artifactId>jhtml-parent</artifactId><version>0.1.0-SNAPSHOT</version><relativePath>../pom.xml</relativePath></parent>
   <artifactId>jhtml-translator</artifactId>
   <packaging>jar</packaging>
-  <description>Translates X.jhtml to X.java. No dependencies.</description>
+  <description>Translates X.jhtml to X.java.</description>
   <dependencies>
+    <dependency><groupId>io.github.svene</groupId><artifactId>jhtml</artifactId></dependency>
     <dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.assertj</groupId><artifactId>assertj-core</artifactId><scope>test</scope></dependency>
   </dependencies>

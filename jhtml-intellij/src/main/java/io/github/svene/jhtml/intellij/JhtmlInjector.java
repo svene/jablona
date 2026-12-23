@@ -13,6 +13,8 @@ import com.intellij.openapi.util.TextRange;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiFile;
 import com.intellij.psi.tree.IElementType;
+import io.github.svene.jhtml.Html.Kind;
+import io.github.svene.jhtml.translator.HtmlContext;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +25,6 @@ import java.util.List;
  * import is known in every ${…}, however deeply nested.
  */
 public final class JhtmlInjector implements MultiHostInjector {
-	private static final String BEGIN = "io.github.svene.jhtml.Html.begin()";
 	/** Stands for a ${…} in the HTML. */
 	private static final String VALUE = "x";
 
@@ -43,20 +44,30 @@ public final class JhtmlInjector implements MultiHostInjector {
 
 	record Views(View java, List<View> html) { }
 
+	/** The Java around the current token: the file, or a ${…}. Templates in it start in this context. */
+	private record Place(HtmlContext context, Kind kind) { }
+
 	static Views views(PsiFile file) {
 		var java = new View();
 		var html = new ArrayList<View>();
 		var open = new ArrayDeque<View>();       // the templates around the current token
 		var closing = new ArrayDeque<String>();  // what ends each open template and expression in Java
+		var contexts = new ArrayDeque<HtmlContext>();  // of the open templates
+		var places = new ArrayDeque<Place>();
+		places.push(new Place(new HtmlContext(), Kind.TEXT));
 		for (PsiElement child = file.getFirstChild(); child != null; child = child.getNextSibling()) {
 			if (!(child instanceof JhtmlHost host)) continue;
 			for (ASTNode token = host.getNode().getFirstChildNode(); token != null; token = token.getTreeNext()) {
 				var type = token.getElementType();
 				int start = token.getStartOffsetInParent(), end = start + token.getTextLength();
 				if (type == JAVA) java.add(host, new TextRange(start, end));
-				else if (type == HTML) open.element().add(host, new TextRange(start, end));
+				else if (type == HTML) {
+					open.element().add(host, new TextRange(start, end));
+					contexts.element().source(token.getText());
+				}
 				else if (type == TEMPLATE_START) {
-					java.glue.append(BEGIN);
+					java.glue.append(HtmlContext.begin(places.element().kind));
+					contexts.push(places.element().context.copy());
 					closing.push(".end()");
 					var template = new View();
 					open.push(template);
@@ -65,14 +76,20 @@ public final class JhtmlInjector implements MultiHostInjector {
 					if (follows(token, TEMPLATE_END)) template.add(host, new TextRange(end, end));
 				}
 				else if (type == EXPRESSION_START) {
-					java.glue.append(".val(");
+					var context = contexts.element();
+					var nested = context.copy();
+					// Where the translator refuses a value, the build reports it; here it counts as text.
+					var value = context.value();
+					places.push(new Place(nested, value.kind()));
+					java.glue.append(value.call());
 					closing.push(")");
 					open.element().glue.append(VALUE);
 					if (follows(token, EXPRESSION_END)) java.add(host, new TextRange(end, end));
 				}
 				else {
 					java.glue.append(closing.pop());
-					if (type == TEMPLATE_END) open.pop();
+					if (type == TEMPLATE_END) { open.pop(); contexts.pop(); }
+					else places.pop();
 				}
 			}
 		}

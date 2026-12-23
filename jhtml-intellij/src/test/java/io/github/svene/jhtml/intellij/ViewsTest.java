@@ -30,6 +30,8 @@ public class ViewsTest extends JhtmlTestCase {
 		sameAsTranslated(repo("hono-comparison/src/main/java/comparison/Templates.jhtml"));
 		sameAsTranslated("a(html`${f(i -> { return '}'; }) /* } */}`, \"html`a`\", '`') // `\n");
 		sameAsTranslated("html`\\`\\${a}${b}${html`${c}`}`");
+		sameAsTranslated("html`<a href=\"${a}/${b}\" title='${c}' ${d} onclick=\"f('${e}', ${f})\" style=\"${g}\" hx-trigger=\"${h}[a==${i}]\" hx-vals='${j}'>${k}</a>`");
+		sameAsTranslated("html`<a ${a ? html`href=\"${b}\"` : html``} title=\"${html`${c}`}\">${html`<script>${html`f('${d}')`}</script>${e}`}</a>` + html`${f}`");
 	}
 
 	public void testUnfinishedTemplatesAreNoFailure() throws Exception {
