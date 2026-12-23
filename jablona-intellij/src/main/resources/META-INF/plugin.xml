@@ -1,0 +1,22 @@
+<idea-plugin>
+  <id>io.github.svene.jablona</id>
+  <name>Jablona</name>
+  <vendor>svene</vendor>
+  <description><![CDATA[Java and HTML support in <code>.jablona</code> files: Java classes with <code>html`…`</code> templates. A prototype.]]></description>
+
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.intellij.modules.java</depends>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <fileType name="jablona" language="jablona" extensions="jablona" fieldName="INSTANCE"
+              implementationClass="io.github.svene.jablona.intellij.JablonaFileType"/>
+    <lang.parserDefinition language="jablona" implementationClass="io.github.svene.jablona.intellij.JablonaParserDefinition"/>
+    <editorHighlighterProvider filetype="jablona" implementationClass="io.github.svene.jablona.intellij.JablonaHighlighterProvider"/>
+    <multiHostInjector implementation="io.github.svene.jablona.intellij.JablonaInjector"/>
+    <lang.elementManipulator forClass="io.github.svene.jablona.intellij.JablonaHost"
+                             implementationClass="io.github.svene.jablona.intellij.JablonaHost$Manipulator"/>
+    <lang.findUsagesProvider language="jablona" implementationClass="io.github.svene.jablona.intellij.JablonaWords"/>
+    <annotator language="JAVA" implementationClass="io.github.svene.jablona.intellij.JablonaJavaErrors"/>
+    <typedHandler implementation="io.github.svene.jablona.intellij.JablonaTypedHandler"/>
+  </extensions>
+</idea-plugin>

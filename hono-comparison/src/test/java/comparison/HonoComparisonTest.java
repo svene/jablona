@@ -3,7 +3,7 @@ package comparison;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import comparison.Templates.*;
-import io.github.svene.jhtml.Html;
+import io.github.svene.jablona.Html;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;

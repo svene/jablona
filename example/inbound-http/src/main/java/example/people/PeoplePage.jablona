@@ -1,0 +1,38 @@
+package example.people;
+
+import static io.github.svene.jablona.Html.each;
+
+import example.people.PeopleVM.PersonVM;
+import io.github.svene.jablona.Html;
+
+final class PeoplePage {
+
+static Html page(PeopleVM vm) { return html`<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>People</title>
+</head>
+<body>
+	<h1>People</h1>
+	<form>
+		<input type="search" name="search" value="${vm.search()}" placeholder="Name">
+		<button>Search</button>
+	</form>
+	${vm.people().isEmpty()
+		? html`<p id="nobody">Nobody is called “${vm.search()}”.</p>`
+		: html`
+			<table>
+				<thead><tr><th>First name</th><th>Last name</th></tr></thead>
+				<tbody>${each(vm.people(), person -> row(person))}</tbody>
+			</table>
+		`}
+	<p>${vm.people().size()} of ${vm.total()}</p>
+</body>
+</html>
+`; }
+
+private static Html row(PersonVM person) { return html`
+	<tr id="person-${person.id()}"><td>${person.firstName()}</td><td>${person.lastName()}</td></tr>
+`; }
+}

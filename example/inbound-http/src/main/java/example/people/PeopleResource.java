@@ -1,7 +1,7 @@
 package example.people;
 
 import example.people.PeopleVM.PersonVM;
-import io.github.svene.jhtml.Html;
+import io.github.svene.jablona.Html;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
