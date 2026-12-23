@@ -4,7 +4,7 @@
 
   <groupId>io.github.svene</groupId>
   <artifactId>jablona-parent</artifactId>
-  <version>0.1.0</version>
+  <version>0.2.0-SNAPSHOT</version>
   <packaging>pom</packaging>
   <name>Jablona</name>
   <description>HTML templates with Java inside: html`...` as in Hono's html helper, checked by javac.</description>
