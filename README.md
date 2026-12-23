@@ -23,7 +23,7 @@ The build translates it to a Java class, and `javac` checks the rest. There is n
 
 The name is J for Java plus *šablona*, Czech for template.
 
-Status: an experiment. Version 0.1.0-SNAPSHOT, not published yet. It needs Java 25. License: [Apache 2.0](LICENSE).
+Status: an experiment. Version 0.1.0 is on Maven Central (`io.github.svene`); the API may still change. It needs Java 25. License: [Apache 2.0](LICENSE).
 
 ## Rules
 
@@ -99,7 +99,7 @@ Templates go into `src/main/java`, next to the classes they use. The code needs 
 <plugin>
   <groupId>io.github.svene</groupId>
   <artifactId>jablona-maven-plugin</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <version>0.1.0</version>
   <executions><execution><goals><goal>translate</goal></goals></execution></executions>
 </plugin>
 ```
