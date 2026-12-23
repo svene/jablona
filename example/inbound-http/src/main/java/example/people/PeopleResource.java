@@ -1,6 +1,7 @@
 package example.people;
 
 import example.people.PeopleVM.PersonVM;
+import io.github.svene.jhtml.Html;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -16,9 +17,9 @@ public class PeopleResource {
 
 	@GET
 	@Produces(MediaType.TEXT_HTML + ";charset=UTF-8")
-	public String people(@QueryParam("search") @DefaultValue("") String search) {
+	public Html people(@QueryParam("search") @DefaultValue("") String search) {
 		var found = PEOPLE.stream()
 			.filter(p -> (p.firstName() + " " + p.lastName()).toLowerCase().contains(search.toLowerCase())).toList();
-		return PeoplePage.page(new PeopleVM(search, found, PEOPLE.size())).value();
+		return PeoplePage.page(new PeopleVM(search, found, PEOPLE.size()));
 	}
 }

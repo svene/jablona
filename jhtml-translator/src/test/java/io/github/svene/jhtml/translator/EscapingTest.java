@@ -63,6 +63,8 @@ class EscapingTest {
 			.extracting(e -> ((TemplateException) e).line()).isEqualTo(2);
 	}
 	private void doesNotCompile(String template) { assertThat(compile(template)).contains("T.java:8"); }
+	/** `advice` is the name of the method in javac's message. */
+	private void doesNotCompile(String template, String advice) { assertThat(compile(template)).contains("T.java:8", "no suitable method found for " + advice + "("); }
 
 	// Text, quoted attributes, comments
 
@@ -183,11 +185,12 @@ class EscapingTest {
 		gives("<script>${each(List.of(1, 2), i -> html`f('${x}', ${i});`)}</script>", "'", "<script>f('\\u0027', 1);f('\\u0027', 2);</script>");
 		gives("<script>${b ? html`f('${x}')` : html``}</script>", "'", "<script>f('\\u0027')</script>");
 		gives("<script>${raw(x)}</script>", "f()", "<script>f()</script>");
-		doesNotCompile("<script>f(${x})</script>");
-		doesNotCompile("<p onclick=\"f(${x})\">");
-		doesNotCompile("<p hx-on:click=\"f(${x})\">");
-		doesNotCompile("<p hx-trigger=\"E[detail.id==${x}]\">");
-		doesNotCompile("<script>f(${b ? 1 : x})</script>");
+		doesNotCompile("<script>f(${x})</script>", "putTextInQuotes");
+		doesNotCompile("<script>f(${Thread.State.NEW})</script>", "putTextInQuotes");
+		doesNotCompile("<p onclick=\"f(${x})\">", "putTextInQuotes");
+		doesNotCompile("<p hx-on:click=\"f(${x})\">", "putTextInQuotes");
+		doesNotCompile("<p hx-trigger=\"E[detail.id==${x}]\">", "putTextInQuotes");
+		doesNotCompile("<script>f(${b ? 1 : x})</script>", "putTextInQuotes");
 		assertThatThrownBy(() -> render("<script>${plain(x)}</script>", "alert(1)")).isInstanceOf(IllegalArgumentException.class);
 	}
 
@@ -214,9 +217,23 @@ class EscapingTest {
 	void hyperscript() {
 		gives("<p _=\"on click if id == ${n} remove me\">", "", "<p _=\"on click if id == 5 remove me\">");
 		gives("<p _=\"on click send ${raw(x)}(id:${n})\">", "Close", "<p _=\"on click send Close(id:5)\">");
-		doesNotCompile("<p _=\"on click put '${x}' into me\">");
-		doesNotCompile("<p data-script=\"on click ${x}\">");
-		doesNotCompile("<script type=\"text/hyperscript\">on click put '${x}' into me</script>");
+		doesNotCompile("<p _=\"on click put '${x}' into me\">", "passNamesWithIdentifier");
+		doesNotCompile("<p _=\"on click send ${Thread.State.NEW}\">", "passNamesWithIdentifier");
+		doesNotCompile("<p data-script=\"on click ${x}\">", "passNamesWithIdentifier");
+		doesNotCompile("<script type=\"text/hyperscript\">on click put '${x}' into me</script>", "passNamesWithIdentifier");
+	}
+
+	@Test
+	void identifiers() {
+		gives("<p _=\"on click send ${identifier(Thread.State.NEW)}(id:${n})\">", "", "<p _=\"on click send NEW(id:5)\">");
+		gives("<p _=\"${each(List.of(\"a\", x), e -> html`on ${identifier(e)} remove me end `)}\">", "b", "<p _=\"on a remove me end on b remove me end \">");
+		gives("<script>${identifier(x)}('${identifier(x)}')</script>", "f", "<script>f('f')</script>");
+		gives("<p title=\"${identifier(x)}\" hx-trigger=\"${identifier(x)} from:body\">${identifier(x)}</p>", "a", "<p title=\"a\" hx-trigger=\"a from:body\">a</p>");
+		gives("<a href=\"${identifier(x)}:alert(1)\">", "javascript", "<a href=\"about:invalid:alert(1)\">");
+		for (String attack : List.of("a remove me", "a()", "a\"onclick=\"b", "a'", "a\n", "a.b")) {
+			assertThatThrownBy(() -> render("<p _=\"on click send ${identifier(x)}\">", attack)).isInstanceOf(IllegalArgumentException.class);
+		}
+		assertThatThrownBy(() -> render("<p ${identifier(x)}>", "onclick")).isInstanceOf(IllegalArgumentException.class);
 	}
 
 	@Test

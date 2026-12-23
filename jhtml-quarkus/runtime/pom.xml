@@ -5,10 +5,12 @@
   <artifactId>jhtml-quarkus</artifactId>
   <packaging>jar</packaging>
   <name>jhtml - Quarkus - Runtime</name>
-  <description>Quarkus extension: reloads .jhtml templates in dev mode.</description>
+  <description>Quarkus extension: reloads .jhtml templates in dev mode, and lets a resource method return Html.</description>
   <dependencies>
     <dependency><groupId>io.github.svene</groupId><artifactId>jhtml</artifactId></dependency>
     <dependency><groupId>io.quarkus</groupId><artifactId>quarkus-core</artifactId></dependency>
+    <!-- Only for HtmlWriter, which an application without Quarkus REST does not need. -->
+    <dependency><groupId>io.quarkus</groupId><artifactId>quarkus-rest</artifactId><optional>true</optional></dependency>
   </dependencies>
   <build><plugins>
     <plugin>

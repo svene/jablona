@@ -1,2 +1,2 @@
 name: jhtml
-description: html`...` templates in Java, reloaded in dev mode
+description: html`...` templates in Java, reloaded in dev mode and returned from resource methods

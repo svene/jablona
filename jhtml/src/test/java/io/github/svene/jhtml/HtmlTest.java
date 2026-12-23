@@ -45,6 +45,18 @@ class HtmlTest {
 		assertThatThrownBy(() -> Html.attr(name, "x")).isInstanceOf(IllegalArgumentException.class);
 	}
 
+	private enum Event { Row_CloseCmd, WITH_TEXT { @Override public String toString() { return "x remove me"; } }, Größe }
+
+	@Test
+	void identifier() {
+		assertThat(Html.identifier(Event.Row_CloseCmd)).isEqualTo(new Html("Row_CloseCmd", Html.Kind.JS));
+		assertThat(Html.identifier("$a1").value() + Html.identifier("_").value()).isEqualTo("$a1_");
+		assertThat(val(Html.identifier(Event.Row_CloseCmd))).isEqualTo("Row_CloseCmd");
+		for (Object bad : new Object[]{Event.WITH_TEXT, Event.Größe, "", "1a", "a b", "a.b", "a:b", "a-b", "a()", "a\n", "a\"", null, 5}) {
+			assertThatThrownBy(() -> Html.identifier(bad)).as("%s", bad).isInstanceOf(IllegalArgumentException.class).hasMessageContaining("not an identifier: " + bad);
+		}
+	}
+
 	@Test
 	void helpersKeepThePlaceATemplateWasMadeFor() {
 		assertThat(Html.each(List.of("a", "b"), name -> Html.attr(name, true))).isEqualTo(new Html("a b", Html.Kind.TAG));

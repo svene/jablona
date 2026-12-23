@@ -22,6 +22,7 @@ public record Html(String value, Kind kind) {
 
 	private static final Html EMPTY = raw("");
 	private static final Pattern ATTRIBUTE_NAME = Pattern.compile("[a-zA-Z][a-zA-Z0-9_.:-]*");
+	private static final Pattern IDENTIFIER = Pattern.compile("[a-zA-Z_$][a-zA-Z0-9_$]*");
 
 	/** Trusted markup. */
 	public Html(String trusted) { this(trusted, Kind.RAW); }
@@ -42,6 +43,19 @@ public record Html(String value, Kind kind) {
 		if (value == null || Boolean.FALSE.equals(value)) return EMPTY;
 		var html = begin(Kind.TAG).lit(name);
 		return (Boolean.TRUE.equals(value) ? html : html.lit("=\"").attribute(value).lit("\"")).end();
+	}
+
+	/**
+	 * A name as code, in JavaScript or hyperscript: `send ${identifier(EventName.Close)}(id:${id})`. Takes an enum constant
+	 * or a string of ASCII letters, digits, `_` and `$`, so it cannot bring other code. Which name it is remains up to the
+	 * caller.
+	 *
+	 * @throws IllegalArgumentException if toString() gives anything else
+	 */
+	public static Html identifier(Object name) {
+		String code = name == null ? "" : name.toString();
+		if (!IDENTIFIER.matcher(code).matches()) throw new IllegalArgumentException("not an identifier: " + name);
+		return new Html(code, Kind.JS);
 	}
 
 	/** `template` for each item, one after the other. */
@@ -138,16 +152,28 @@ public record Html(String value, Kind kind) {
 		/** In a JavaScript string. The result is safe outside one, too: at most a name or a number, never a call. */
 		public Builder jsString(Object v) { write(v, Kind.JS_STRING, this::escapeJs); return this; }
 
-		/** In JavaScript outside a string, or in hyperscript. There is no method for text. */
-		public Builder js(Number n) {
+		/**
+		 * In JavaScript outside a string. There is no method for text; javac then says `no suitable method found for
+		 * putTextInQuotes(String)`, so the name is what to do about it.
+		 */
+		public Builder putTextInQuotes(Number n) { return code(n); }
+		public Builder putTextInQuotes(Boolean b) { return code(b); }
+		public Builder putTextInQuotes(Html h) { return code(h); }
+
+		/** In hyperscript. There is no method for text, and the name says what to do, as above. */
+		public Builder passNamesWithIdentifier(Number n) { return code(n); }
+		public Builder passNamesWithIdentifier(Boolean b) { return code(b); }
+		public Builder passNamesWithIdentifier(Html h) { return code(h); }
+
+		private Builder code(Number n) {
 			String s = String.valueOf(n);
 			// 1-${-1} must not become a decrement
 			if (s.startsWith("-")) out.append(' ');
 			out.append(s);
 			return this;
 		}
-		public Builder js(Boolean b) { out.append(b); return this; }
-		public Builder js(Html h) {
+		private Builder code(Boolean b) { out.append(b); return this; }
+		private Builder code(Html h) {
 			if (h == null) return this;
 			if (!h.fits(Kind.JS)) throw new IllegalArgumentException("not made for JavaScript; write html`…` directly in the ${…} there: " + h);
 			out.append(h.value);

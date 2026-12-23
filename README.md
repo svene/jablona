@@ -39,7 +39,7 @@ Status: an experiment. Version 0.1.0-SNAPSHOT, not published.
 - That is for text and ordinary attributes in quotes. In other places a value is escaped for that place, or refused:
   see [Escaping](#escaping).
 - In a template, `` \` ``, `\${`, `\\`, `\n` and `\t` are escapes.
-- `Html` has helpers for a static import: `each`, `ifPresent`, `when`, `attr`, `raw`.
+- `Html` has helpers for a static import: `each`, `ifPresent`, `when`, `attr`, `identifier`, `raw`.
 - Line N of the generated class is line N of the template, so compiler errors and stack traces point at the right line.
   They name the `.java` file.
 
@@ -56,8 +56,8 @@ The translator knows where in the HTML each `${…}` stands. This is stricter th
 | Start of a URL: `href`, `src`, `action`, `formaction`, `data`, `xlink:href`, `hx-get`, `hx-post`, … | may be relative, `http(s)`, `mailto` or `tel`, else it becomes `about:invalid` |
 | Later in a URL: `/x?id=${id}` | is percent-encoded, also `/` and `:`; do not encode it yourself |
 | JavaScript, in a string in quotes: `<script>`, `on…`, `hx-on…`, `hx-live`, Alpine's `x-…`, `@…`, `:…`, a `[filter]` in `hx-trigger` | stays that string: `f('${name}')` |
-| JavaScript, outside a string | has to be a number or a boolean: `f(${id})`. Text does not compile. |
-| Hyperscript: `_`, `script`, `data-script` | has to be a number or a boolean |
+| JavaScript, outside a string | has to be a number, a boolean or an `identifier(…)`: `f(${id})`. Text does not compile. |
+| Hyperscript: `_`, `script`, `data-script` | has to be a number, a boolean or an `identifier(…)`: `send ${identifier(EventName.Close)}(id:${id})` |
 | CSS: `<style>`, `style` | is CSS-escaped, so it stays one value. Functions such as `rgb(…)` need `raw`. |
 | `hx-vals`, `hx-headers`, `hx-confirm` | is dropped if it starts with `js:` or `javascript:`, which htmx would run |
 | `hx-trigger`, outside a filter | is dropped if it contains `[` |
@@ -69,6 +69,12 @@ in the place where it starts, such as `` html`<p title="` ``.
 A template written directly in a `${…}` is escaped for the place it stands in. One from a method or a variable is
 escaped as text; in an attribute, a JavaScript string or CSS its markup then is a string like any other, and inside a tag
 or in code it throws an `IllegalArgumentException`.
+
+`identifier(…)` takes an enum constant or a string and throws an `IllegalArgumentException` unless its `toString()` is a
+plain name: ASCII letters, digits, `_` and `$`. A user who can choose the string can still choose which name it is.
+
+For text in code, javac's message names what to do: `no suitable method found for putTextInQuotes(String)` in JavaScript,
+`… for passNamesWithIdentifier(String)` in hyperscript.
 
 `raw(…)` is inserted as it is **everywhere**. Never pass it anything a user can influence.
 
@@ -98,6 +104,17 @@ Templates go into `src/main/java`, next to the classes they use. The code needs 
 `io.github.svene:jhtml-quarkus` to the application module; one is enough for all modules. Start dev mode with
 `mvn compile quarkus:dev`.
 
+With that dependency a resource method can return `Html`, also in a `Uni`, a `RestResponse` or a `Response`. It is sent as
+a `String` would be, in UTF-8. This needs Quarkus REST (`quarkus-rest`).
+
+```java
+@GET
+@Produces(MediaType.TEXT_HTML)
+public Html people() { return PeoplePage.page(…); }
+```
+
+A **native image** needs no configuration.
+
 ## Modules
 
 | Module | What it holds |
@@ -105,7 +122,7 @@ Templates go into `src/main/java`, next to the classes they use. The code needs 
 | `jhtml` | the runtime: `Html` |
 | `jhtml-translator` | `.jhtml` to `.java` |
 | `jhtml-maven-plugin` | the goal `translate` |
-| `jhtml-quarkus/runtime`, `jhtml-quarkus/deployment` | the Quarkus extension: live reload |
+| `jhtml-quarkus/runtime`, `jhtml-quarkus/deployment` | the Quarkus extension: live reload, `Html` as a response |
 | `hono-comparison` | the same templates in Java and TypeScript; a test compares the bytes |
 | `example/inbound-http`, `example/app-server` | a Quarkus application in two modules, like a TTA project |
 | `jhtml-intellij` | a prototype of an IntelliJ plugin; a Gradle build of its own, not part of `mvn verify` |
@@ -122,5 +139,5 @@ Templates go into `src/main/java`, next to the classes they use. The code needs 
   `NoClassDefFoundError`. Quarkus 3.40.2.1 does the same in the example with a plain Java class and without this extension.
 - **Dev mode** looks for changes every two seconds, so a reload right after another one can show the old page.
 - **IntelliJ** needs the prototype plugin in `jhtml-intellij`; see its README for what is missing.
-- **Not tried**: a native image, Spring Boot, Windows.
+- **Not tried**: Spring Boot, Windows.
 - A `double` prints as Java does (`1.0`), where JavaScript prints `1`.

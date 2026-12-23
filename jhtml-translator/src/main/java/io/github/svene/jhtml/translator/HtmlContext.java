@@ -226,11 +226,11 @@ public final class HtmlContext {
 			case BEFORE_VALUE, UNQUOTED -> Value.refused("the value of the attribute " + attribute + " needs quotes around it");
 			case TAG, AFTER_NAME -> { in = In.TAG; afterAttributes = true; yield Value.of(Kind.TAG, "attributes"); }
 			case STYLE -> Value.of(Kind.CSS, "css");
-			case SCRIPT -> scriptType.contains("hyperscript") ? Value.of(Kind.JS, "js") : javaScriptValue();
+			case SCRIPT -> scriptType.contains("hyperscript") ? Value.of(Kind.JS, "passNamesWithIdentifier") : javaScriptValue();
 			case QUOTED -> switch (rule) {
 				case PLAIN -> Value.of(Kind.ATTRIBUTE, "attribute");
 				case CSS -> Value.of(Kind.CSS, "css");
-				case HYPERSCRIPT -> Value.of(Kind.JS, "js");
+				case HYPERSCRIPT -> Value.of(Kind.JS, "passNamesWithIdentifier");
 				case JS -> javaScriptValue();
 				case TRIGGER -> filter ? javaScriptValue() : Value.of(Kind.TRIGGER, "trigger");
 				case DOCUMENT -> Value.refused("a value cannot stand in " + attribute + ", which is a whole document");
@@ -251,7 +251,7 @@ public final class HtmlContext {
 		previous = 0;
 		escaped = false;
 		return switch (js) {
-			case CODE -> Value.of(Kind.JS, "js");
+			case CODE -> Value.of(Kind.JS, "putTextInQuotes");
 			case SINGLE, DOUBLE -> Value.of(Kind.JS_STRING, "jsString");
 			case TEMPLATE -> Value.refused("a value cannot stand in a JavaScript template literal; use a string in quotes");
 			case LINE_COMMENT, BLOCK_COMMENT -> Value.refused("a value cannot stand in a JavaScript comment");
