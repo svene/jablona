@@ -5,7 +5,6 @@ import static io.github.svene.jablona.intellij.JablonaTokens.*;
 import com.intellij.lang.ASTNode;
 import com.intellij.lang.Language;
 import com.intellij.lang.html.HTMLLanguage;
-import com.intellij.lang.injection.InjectedLanguageManager;
 import com.intellij.lang.injection.MultiHostInjector;
 import com.intellij.lang.injection.MultiHostRegistrar;
 import com.intellij.lang.java.JavaLanguage;
@@ -110,10 +109,7 @@ public final class JablonaInjector implements MultiHostInjector {
 			return;
 		}
 		for (View template : views.html) {
-			if (!holds(template, host)) continue;
-			inject(registrar, HTMLLanguage.INSTANCE, template);
-			// A fragment with placeholders: highlight it, but do not report what only looks wrong because of them.
-			registrar.putInjectedFileUserData(InjectedLanguageManager.FRANKENSTEIN_INJECTION, true);
+			if (holds(template, host)) inject(registrar, HTMLLanguage.INSTANCE, template);
 		}
 	}
 
@@ -126,6 +122,9 @@ public final class JablonaInjector implements MultiHostInjector {
 			String suffix = i == view.pieces.size() - 1 ? view.suffix() : null;
 			registrar.addPlace(piece.prefix, suffix, piece.host, piece.range);
 		}
+		// A fragment with placeholders: highlight it, but do not report what only looks wrong because of them.
+		// doneInjecting applies this, so afterwards it would be too late.
+		registrar.frankensteinInjection(language == HTMLLanguage.INSTANCE);
 		registrar.doneInjecting();
 	}
 

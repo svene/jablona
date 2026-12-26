@@ -1,5 +1,8 @@
 package io.github.svene.jablona.intellij;
 
+import com.intellij.codeInspection.htmlInspections.HtmlUnknownAttributeInspection;
+import com.intellij.codeInspection.htmlInspections.HtmlUnknownTagInspection;
+import com.intellij.codeInspection.htmlInspections.HtmlWrongAttributeValueInspection;
 import com.intellij.lang.annotation.HighlightSeverity;
 import com.intellij.psi.PsiClass;
 import com.intellij.testFramework.fixtures.CompletionAutoPopupTester;
@@ -15,9 +18,10 @@ public class PeoplePageTest extends JablonaTestCase {
 		var found = myFixture.getLookupElementStrings();
 		return found == null ? List.of() : found;
 	}
-	private List<String> errors() {
+	private List<String> errors() { return problems(HighlightSeverity.ERROR); }
+	private List<String> problems(HighlightSeverity atLeast) {
 		return CodeInsightTestFixtureImpl.instantiateAndRun(template(), editor(), ArrayUtilRt.EMPTY_INT_ARRAY, false).stream()
-			.filter(h -> h.getSeverity() == HighlightSeverity.ERROR).map(h -> h.getText() + ": " + h.getDescription()).toList();
+			.filter(h -> h.getSeverity().compareTo(atLeast) >= 0).map(h -> h.getText() + ": " + h.getDescription()).toList();
 	}
 	private PsiClass vm() { return myFixture.findClass("example.people.PeopleVM"); }
 
@@ -100,6 +104,17 @@ public class PeoplePageTest extends JablonaTestCase {
 	public void testValuesInCodeAndInATagAreNoError() throws Exception {
 		open("<h1>People</h1>", "<h1 onclick=\"f('${vm.search()}', ${vm.total()})\" ${Html.attr(\"title\", vm.search())}>People</h1>");
 		assertEmpty(errors());
+	}
+
+	/** In the HTML an x stands for each ${…}: no type, no method, and in the rect a second attribute x. */
+	public void testPlaceholdersAreNoHtmlProblems() throws Exception {
+		myFixture.enableInspections(new HtmlWrongAttributeValueInspection(), new HtmlUnknownAttributeInspection(), new HtmlUnknownTagInspection());
+		open("<h1>People</h1>", """
+			<form method="${vm.search()}" ${Html.attr("title", vm.search())}>
+				<input type="${vm.search()}" maxlength="${vm.total()}">
+			</form>
+			<svg><rect x="1" y="1" ${Html.attr("id", vm.search())}/></svg>""");
+		assertEmpty(problems(HighlightSeverity.WEAK_WARNING));
 	}
 
 	public void testTheTemplatesOfTheComparisonHaveNoErrors() throws Exception {

@@ -33,6 +33,7 @@ downloads another gigabyte and takes minutes, so CI does not run it.
 - IntelliJ does not check injected Java by itself. `JablonaJavaErrors` calls its experimental `JavaErrorCollector`, which
   can change with any IDE release. There are no quick fixes on these errors.
 - A value that the translator refuses, such as one in an attribute without quotes, is an error only in the build.
+- A value that is only part of an attribute with fixed values, as in `type="da${…}"`, gets a false "Wrong attribute value".
 - An error whose place is in generated code, not in the file, is not shown.
 - From Java, a template class is the generated one: *Go to Declaration* leads to `target/generated-sources`, and a new
   method in a template is unknown to Java until the next build.

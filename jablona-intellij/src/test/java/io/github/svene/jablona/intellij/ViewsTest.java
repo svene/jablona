@@ -44,6 +44,7 @@ public class ViewsTest extends JablonaTestCase {
 		int h1 = template().getText().indexOf("<h1>");
 		var injected = InjectedLanguageManager.getInstance(getProject()).findInjectedElementAt(template(), h1 + 1).getContainingFile();
 		assertEquals("HTML", injected.getLanguage().getID());
+		assertTrue(InjectedLanguageManager.getInstance(getProject()).isFrankensteinInjection(injected));
 		assertTrue(injected.getText(), injected.getText().contains("value=\"x\" placeholder"));
 		assertTrue(injected.getText().contains("</html>"));
 		assertEmpty(PsiTreeUtil.findChildrenOfType(injected, PsiErrorElement.class));
