@@ -25,7 +25,7 @@ public final class HtmlContext {
 		public String call() { return "." + method + "("; }
 	}
 
-	private enum In { TEXT, TAG_OPEN, MARKUP, COMMENT, DECLARATION, END_TAG, TAG_NAME, TAG, ATTRIBUTE_NAME, AFTER_NAME, BEFORE_VALUE, QUOTED, UNQUOTED, SCRIPT, STYLE }
+	enum In { TEXT, TAG_OPEN, MARKUP, COMMENT, DECLARATION, END_TAG, TAG_NAME, TAG, ATTRIBUTE_NAME, AFTER_NAME, BEFORE_VALUE, QUOTED, UNQUOTED, SCRIPT, STYLE }
 	private enum Js { CODE, SINGLE, DOUBLE, TEMPLATE, LINE_COMMENT, BLOCK_COMMENT }
 
 	private static final Set<String> CODE_SCHEMES = Set.of("javascript", "js", "vbscript");
@@ -72,6 +72,12 @@ public final class HtmlContext {
 
 	/** What is wrong with the literals so far, or null. */
 	public String problem() { return problem; }
+
+	In in() { return in; }
+	/** The name of the last start tag, as far as it is read. */
+	String tag() { return tag; }
+	/** The name of the last attribute, as far as it is read. */
+	String attribute() { return attribute; }
 
 	/** Literal HTML as it is in the template, with its escapes. */
 	public void source(CharSequence html) {

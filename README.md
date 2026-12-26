@@ -119,12 +119,32 @@ public Html people() { return PeoplePage.page(…); }
 
 A **native image** needs no configuration.
 
+## Test templates
+
+`TemplateFile` gives a test the elements in a `.jablona` file, so that it can check a project's conventions without
+regular expressions. It is in `io.github.svene:jablona-translator`, a dependency with `<scope>test</scope>`.
+
+```java
+// Every form that posts has a field "name"
+TemplateFile.parse(Files.readString(path)).elements("form")
+	.filter(form -> form.attribute("hx-post").isPresent())
+	.forEach(form -> assertThat(form.descendants().flatMap(e -> e.attribute("name").stream()).map(Attribute::text))
+		.as(path + ":" + form.line() + " " + form.source())
+		.contains("name"));
+```
+
+- An attribute's `value()` is a list of `Literal` and `Expression` (the Java in a `${…}`); `text()` is both as one string.
+- It reads the source, not a rendered page: both branches of a `? :` are there, and what another method returns is not.
+- An expression in a tag, such as `${attr("selected", isSelected)}`, is in the element's `expressions()`, not in its
+  `attributes()`.
+- Comments, in HTML and in Java, are left out. The Java outside `html` templates and the text between tags are not available.
+
 ## Modules
 
 | Module | What it holds |
 |---|---|
 | `jablona` | the runtime: `Html` |
-| `jablona-translator` | `.jablona` to `.java` |
+| `jablona-translator` | `.jablona` to `.java`; `TemplateFile` for tests |
 | `jablona-maven-plugin` | the goal `translate` |
 | `jablona-quarkus/runtime`, `jablona-quarkus/deployment` | the Quarkus extension: live reload, `Html` as a response |
 | `hono-comparison` | the same templates in Java and TypeScript; a test compares the bytes |

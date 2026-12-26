@@ -1,6 +1,7 @@
 package io.github.svene.jablona.translator;
 
 import io.github.svene.jablona.Html.Kind;
+import java.util.List;
 
 /**
  * Turns X.jablona (Java plus html`...` expressions) into X.java. Only knows enough Java to skip strings, text blocks,
@@ -16,10 +17,26 @@ public final class Translator {
 	private final StringBuilder out = new StringBuilder();
 	private int p = 0;
 
-	private Translator(String in) { this.in = in; }
+	/** Null unless someone wants the elements. */
+	private final ElementReader elements;
+
+	private Translator(String in, ElementReader elements) { this.in = in; this.elements = elements; }
 
 	/** @throws TemplateException if a template, an interpolation or a string is not closed, or a value stands where it cannot be escaped */
-	public static String translate(String source) { var t = new Translator(source); t.java(false, new HtmlContext(), Kind.TEXT); return t.out.toString(); }
+	public static String translate(String source) { return translate(source, null); }
+
+	/** The elements that stand in no other one, for TemplateFile. */
+	static List<TemplateFile.Element> elements(String source) {
+		var elements = new ElementReader(source);
+		translate(source, elements);
+		return elements.elements();
+	}
+
+	private static String translate(String source, ElementReader elements) {
+		var t = new Translator(source, elements);
+		t.java(false, new HtmlContext(), Kind.TEXT);
+		return t.out.toString();
+	}
 
 	/**
 	 * Copies Java up to the end of input or, inside ${...}, up to its closing brace.
@@ -46,29 +63,37 @@ public final class Translator {
 		var context = startsIn.copy();
 		int start = p; var lit = new StringBuilder();
 		out.append(HtmlContext.begin(kind));
+		if (elements != null) elements.begin(context);
 		while (p < in.length()) {
 			char c = in.charAt(p);
 			if (c == '`') {
 				String problem = context.endProblem(startsIn);
 				if (problem != null) throw error(problem, start);
 				p++; literal(lit); out.append(".end()");
+				if (elements != null) elements.end();
 				return;
 			}
 			if (at("${")) { literal(lit); value(context); }
 			else if (c == '\\' && p + 1 < in.length()) {
 				char e = in.charAt(p + 1);
 				switch (e) {
-					case '`', '$', '\\', '{' -> { lit.append(e); context.literal(e); }
-					case 'n' -> { lit.append('\1'); context.literal('\n'); }   // a newline in the HTML, but not in the source
-					case 't' -> { lit.append('\t'); context.literal('\t'); }
+					case '`', '$', '\\', '{' -> { lit.append(e); read(context, e); }
+					case 'n' -> { lit.append('\1'); read(context, '\n'); }   // a newline in the HTML, but not in the source
+					case 't' -> { lit.append('\t'); read(context, '\t'); }
 					default -> throw error("unknown escape \\" + e, p);
 				}
 				p += 2;
 			}
-			else { lit.append(c); context.literal(c); p++; }
+			else { lit.append(c); read(context, c); p++; }
 			if (context.problem() != null) throw error(context.problem(), p - 1);
 		}
 		throw error("html` is never closed", start);
+	}
+
+	private void read(HtmlContext context, char c) {
+		var before = context.in();
+		context.literal(c);
+		if (elements != null) elements.literal(before, c, context, p);
 	}
 
 	private void value(HtmlContext context) {
@@ -82,6 +107,7 @@ public final class Translator {
 		java(true, nested, value.kind());
 		if (out.substring(from).isBlank()) throw error("${} is empty", open);
 		out.append(')');
+		if (elements != null) elements.value(context, in.substring(open + 2, p - 1));
 	}
 
 	private void literal(StringBuilder lit) {
@@ -117,7 +143,7 @@ public final class Translator {
 	private void copyPast(String end, int skip) { int e = in.indexOf(end, p + skip); copyTo(e < 0 ? -1 : e + end.length()); }
 	private void copyTo(int e) { if (e < 0) e = in.length(); out.append(in, p, e); p = e; }
 	private TemplateException error(String m, int at) {
-		long line = in.substring(0, at).chars().filter(c -> c == '\n').count() + 1;
-		return new TemplateException((int) line, m);
+		return new TemplateException(line(in, at), m);
 	}
+	static int line(String in, int at) { return (int) in.substring(0, at).chars().filter(c -> c == '\n').count() + 1; }
 }
