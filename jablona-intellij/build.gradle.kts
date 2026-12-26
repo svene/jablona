@@ -6,7 +6,9 @@ plugins {
 }
 
 group = "io.github.svene"
-version = "0.1.0"
+// The version of the Maven modules, as they are released together
+version = providers.fileContents(layout.projectDirectory.file("../pom.xml")).asText.get()
+	.substringAfter("<artifactId>jablona-parent</artifactId>").substringAfter("<version>").substringBefore("</version>")
 
 repositories {
 	mavenCentral()

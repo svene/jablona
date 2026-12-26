@@ -6,8 +6,8 @@ The Maven modules are released together to Maven Central (namespace `io.github.s
 can't be changed or deleted.
 
 Uploaded: `jablona-parent`, `jablona`, `jablona-translator`, `jablona-maven-plugin`, `jablona-quarkus`,
-`jablona-quarkus-deployment`. Not uploaded: `hono-comparison`, the two example modules, and the IntelliJ plugin, which is
-a Gradle build of its own.
+`jablona-quarkus-deployment`. Not uploaded: `hono-comparison`, the two example modules, and the IntelliJ plugin, a
+Gradle build of its own with the same version: its zip is attached to the GitHub release.
 
 ## One-time setup
 
@@ -39,7 +39,8 @@ git commit -am "Next development version: 0.2.0-SNAPSHOT"
 git push origin main v0.1.0
 ```
 
-The tag starts `.github/workflows/release.yml`, which signs and uploads. Then publish the validated deployment on the
+The tag starts `.github/workflows/release.yml`, which signs and uploads, and then
+creates the GitHub release with the IntelliJ plugin. Then publish the validated deployment on the
 Central Portal, and set the version in the README's "Use" section.
 
 To upload from this computer instead, run `mvn -Prelease deploy` on the tagged commit. Do only one of the two: pushing

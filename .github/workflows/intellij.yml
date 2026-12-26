@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths: &paths
       - .github/workflows/intellij.yml
+      - pom.xml
       - jablona-intellij/**
       - jablona/src/main/**
       - jablona-translator/src/main/**

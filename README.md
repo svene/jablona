@@ -164,6 +164,6 @@ A release: see [RELEASING.md](RELEASING.md).
 - **A new class in a module other than the application's** needs a restart of dev mode; until then the page fails with
   `NoClassDefFoundError`. Quarkus 3.40.2.1 does the same in the example with a plain Java class and without this extension.
 - **Dev mode** looks for changes every two seconds, so a reload right after another one can show the old page.
-- **IntelliJ** needs the prototype plugin in `jablona-intellij`; see its README for what is missing.
+- **IntelliJ** needs the prototype plugin in `jablona-intellij`; see its README for how to install it and what is missing.
 - **Not tried**: Spring Boot, Windows.
 - A `double` prints as Java does (`1.0`), where JavaScript prints `1`.

@@ -7,8 +7,11 @@ it, and each template as an HTML document (`JablonaInjector`). Completion, refer
 
 ## Use
 
-`./gradlew buildPlugin` writes `build/distributions/jablona-intellij-0.1.0.zip`. Install it with *Settings | Plugins | ⚙ |
-Install Plugin from Disk*. It needs IntelliJ 2026.3. `./gradlew runIde` starts a separate IDE with the plugin.
+From 0.2.0 on, each [release](https://github.com/svene/jablona/releases) has the plugin as `jablona-intellij-<version>.zip`;
+`./gradlew buildPlugin` writes the same into `build/distributions`. Install it with *Settings | Plugins | ⚙ | Install Plugin
+from Disk*. It needs IntelliJ 2026.3. It is not on the JetBrains Marketplace, so IntelliJ does not update it by itself.
+
+`./gradlew runIde` starts a separate IDE with the plugin.
 
 Gradle downloads the IDE to build against, `ideVersion` in `gradle.properties`; `-PideHome=/path/to/idea` takes an installed
 one instead. `./gradlew test` runs the tests in it, without a window. CI does the same (`.github/workflows/intellij.yml`).
