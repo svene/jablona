@@ -10,7 +10,11 @@ it, and each template as an HTML document (`JablonaInjector`). Completion, refer
 `./gradlew buildPlugin` writes `build/distributions/jablona-intellij-0.1.0.zip`. Install it with *Settings | Plugins | ⚙ |
 Install Plugin from Disk*. It needs IntelliJ 2026.3. `./gradlew runIde` starts a separate IDE with the plugin.
 
-`ideHome` in `gradle.properties` is the IDE to build against; `./gradlew test` runs the tests in it, without a window.
+Gradle downloads the IDE to build against, `ideVersion` in `gradle.properties`; `-PideHome=/path/to/idea` takes an installed
+one instead. `./gradlew test` runs the tests in it, without a window. CI does the same (`.github/workflows/intellij.yml`).
+
+`./gradlew verifyPlugin` runs JetBrains' Plugin Verifier, which lists the deprecated and experimental API in use. It
+downloads another gigabyte and takes minutes, so CI does not run it.
 
 ## What works
 
@@ -23,8 +27,8 @@ Install Plugin from Disk*. It needs IntelliJ 2026.3. `./gradlew runIde` starts a
 
 ## Known limits
 
-- IntelliJ does not check injected Java by itself. `JablonaJavaErrors` calls its internal `JavaErrorCollector`, which can
-  change with any IDE release. There are no quick fixes on these errors.
+- IntelliJ does not check injected Java by itself. `JablonaJavaErrors` calls its experimental `JavaErrorCollector`, which
+  can change with any IDE release. There are no quick fixes on these errors.
 - A value that the translator refuses, such as one in an attribute without quotes, is an error only in the build.
 - An error whose place is in generated code, not in the file, is not shown.
 - From Java, a template class is the generated one: *Go to Declaration* leads to `target/generated-sources`, and a new

@@ -1,0 +1,27 @@
+name: IntelliJ plugin
+# A workflow of its own, as it downloads an IDE: it runs only when the plugin or something its build or tests read changes.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - .github/workflows/intellij.yml
+      - jablona-intellij/**
+      - jablona/src/main/**
+      - jablona-translator/src/main/**
+      - example/inbound-http/src/**
+      - hono-comparison/src/main/**
+  pull_request:
+    paths: *paths
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: jablona-intellij
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: ./gradlew test buildPlugin verifyPluginStructure

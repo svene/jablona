@@ -27,7 +27,6 @@ gh secret set GPG_PASSPHRASE -R svene/jablona
 - `mvn verify`, and the release profile without signing or uploading: `mvn -Prelease verify -Dgpg.skip`.
 - To see what would be uploaded, set the release version and run
   `mvn -Prelease deploy -DskipUpload=true -Dgpg.skip -DskipTests`; it writes `target/central-publishing/central-bundle.zip`.
-- `./gradlew test` in `jablona-intellij`: CI does not run it, as it needs a local IDE.
 - `mvn install` puts the snapshot into `~/.m2`. Try it in a project that uses Jablona.
 
 ## A release

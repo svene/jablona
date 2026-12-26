@@ -149,7 +149,7 @@ TemplateFile.parse(Files.readString(path)).elements("form")
 | `jablona-quarkus/runtime`, `jablona-quarkus/deployment` | the Quarkus extension: live reload, `Html` as a response |
 | `hono-comparison` | the same templates in Java and TypeScript; a test compares the bytes |
 | `example/inbound-http`, `example/app-server` | a Quarkus application in two modules, like a TTA project |
-| `jablona-intellij` | a prototype of an IntelliJ plugin; a Gradle build of its own, not part of `mvn verify` |
+| `jablona-intellij` | a prototype of an IntelliJ plugin; a Gradle build of its own, not part of `mvn verify`, with its own CI workflow |
 
 ## Work on it
 

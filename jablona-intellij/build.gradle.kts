@@ -15,7 +15,8 @@ repositories {
 
 dependencies {
 	intellijPlatform {
-		local(providers.gradleProperty("ideHome"))
+		val ideHome = providers.gradleProperty("ideHome")
+		if (ideHome.isPresent) local(ideHome) else intellijIdea(providers.gradleProperty("ideVersion"))
 		bundledPlugin("com.intellij.java")
 		testFramework(TestFrameworkType.Platform)
 		testFramework(TestFrameworkType.Plugin.Java)
@@ -36,6 +37,7 @@ intellijPlatform {
 			untilBuild = provider { null }
 		}
 	}
+	pluginVerification { ides { current() } }
 }
 
 tasks.test {
